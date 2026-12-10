@@ -1,4 +1,32 @@
 # oc create deployment my-nginx --image=nginx --dry-run=server
 # oc create deployment my-nginx --image=nginx --dry-run=client
 # oc create deployment my-nginx --image=nginx --dry-run=client -o yaml
-
+----------------------------
+[root@myocp ~]# oc create deployment my-nginx --image=nginx --dry-run=client -o yaml > new-app.yaml
+[root@myocp ~]#
+[root@myocp ~]# cat new-app.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    app: my-nginx
+  name: my-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-nginx
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: my-nginx
+    spec:
+      containers:
+      - image: nginx
+        name: nginx
+        resources: {}
+status: {}
+[root@myocp ~]#
