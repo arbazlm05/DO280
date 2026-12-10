@@ -1,0 +1,4 @@
+# oc create deployment my-nginx --image=nginx --dry-run=server
+# oc create deployment my-nginx --image=nginx --dry-run=client
+# oc create deployment my-nginx --image=nginx --dry-run=client -o yaml
+
