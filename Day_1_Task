@@ -88,3 +88,4 @@ deployment.apps/test-deploy1   3/3     3            3           14s
 NAME                                      DESIRED   CURRENT   READY   AGE
 replicaset.apps/test-deploy1-7ff6b4b9df   3         3         3       14s
 [root@myocp ~]#
+########################################
