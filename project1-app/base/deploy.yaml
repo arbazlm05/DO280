@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    app: http-app-deploy
+  name: http-app-deploy
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: http-app-deploy
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: http-app-deploy
+    spec:
+      containers:
+      - image: docker.io/arbazlm05/my-http-app:v1
+        name: my-http-app
+        resources: {}
+status: {}
