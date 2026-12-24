@@ -1,0 +1,90 @@
+Scenario1 = 
+# Create deployment,service & route in DEV|TEST|PROD using kustomize tool
+# Make sure TEST project should have 1 replica, DEV 2 relica & PROD 3 replica
+----------------------------------------------------------------------------
+
+### Commands --->>>
+
+# oc create ns arbaz-dev ; oc create ns arbaz-test ; oc create ns arbaz-prod
+
+On Base Directory -->>
+----------------
+oc create deployment arbaz-http-app --image=docker.io/arbazlm05/my-http-app:v1 --dry-run=client -o yaml > deployment.yaml
+oc create service clusterip arbaz-http-app --tcp=80:80 --dry-run=client -o yaml > service.yaml
+vi kustomization.yaml
+
+On Overlays Directory -->> On DEV|TEST|PROD modify the yaml file accordingly
+---------------
+oc create route edge --service=arbaz-http-app --hostname=myapp-prod.apps.ns-test.cloud-lab.j2ctechnologies.intern --port=80 --dry-run=client -o yaml > route.yaml
+oc create deployment arbaz-http-app --image=nginx:latest --replicas=3 --dry-run=client -o yaml > deployment-patch.yaml
+vi kustomization.yaml
+-----------------
+
+### Command Outputs --->>>
+
+[root@myocp scenario1_kustomize]# oc apply -k overlays/DEV/ -n arbaz-dev
+service/arbaz-http-app created
+deployment.apps/arbaz-http-app created
+route.route.openshift.io/arbaz-http-app created
+[root@myocp scenario1_kustomize]#
+
+[root@myocp scenario1_kustomize]# oc apply -k overlays/PROD/ -n arbaz-prod
+service/arbaz-http-app created
+deployment.apps/arbaz-http-app created
+route.route.openshift.io/arbaz-http-app created
+[root@myocp scenario1_kustomize]#
+
+[root@myocp scenario1_kustomize]# oc apply -k overlays/TEST/ -n arbaz-test
+service/arbaz-http-app created
+deployment.apps/arbaz-http-app created
+route.route.openshift.io/arbaz-http-app created
+[root@myocp scenario1_kustomize]#
+
+[root@myocp scenario1_kustomize]# oc get pod -n arbaz-dev
+NAME                              READY   STATUS    RESTARTS   AGE
+arbaz-http-app-649d74df4c-6sg6j   1/1     Running   0          30m
+arbaz-http-app-649d74df4c-c9c9f   1/1     Running   0          30m
+[root@myocp scenario1_kustomize]#
+[root@myocp scenario1_kustomize]# oc get pod -n arbaz-prod
+NAME                              READY   STATUS    RESTARTS   AGE
+arbaz-http-app-649d74df4c-8g7j4   1/1     Running   0          11m
+arbaz-http-app-649d74df4c-fd5gd   1/1     Running   0          11m
+arbaz-http-app-649d74df4c-z9cv4   1/1     Running   0          11m
+[root@myocp scenario1_kustomize]#
+[root@myocp scenario1_kustomize]# oc get pod -n arbaz-test
+NAME                              READY   STATUS    RESTARTS   AGE
+arbaz-http-app-649d74df4c-j6zzx   1/1     Running   0          7m56s
+[root@myocp scenario1_kustomize]#
+
+[root@myocp scenario1_kustomize]# oc get route -A | grep myapp1
+arbaz-dev                  arbaz-http-app                        myapp1-dev.apps.ns-test.cloud-lab.j2ctechnologies.intern                                                      arbaz-http-app                        80         edge                   None
+arbaz-prod                 arbaz-http-app                        myapp1-prod.apps.ns-test.cloud-lab.j2ctechnologies.intern                                                     arbaz-http-app                        80         edge                   None
+arbaz-test                 arbaz-http-app                        myapp1-test.apps.ns-test.cloud-lab.j2ctechnologies.intern                                                     arbaz-http-app                        80         edge                   None
+[root@myocp scenario1_kustomize]#
+<html>
+<head>
+    <title>My Docker HTTP Server</title>
+</head>
+<body>
+    <h1>Hello! HTTP Server is running in Docker.</h1>
+</body>
+</html>
+[root@myocp scenario1_kustomize]# curl -k https://myapp1-test.apps.ns-test.cloud-lab.j2ctechnologies.intern
+<html>
+<head>
+    <title>My Docker HTTP Server</title>
+</head>
+<body>
+    <h1>Hello! HTTP Server is running in Docker.</h1>
+</body>
+</html>
+[root@myocp scenario1_kustomize]# curl -k https://myapp1-prod.apps.ns-test.cloud-lab.j2ctechnologies.intern
+<html>
+<head>
+    <title>My Docker HTTP Server</title>
+</head>
+<body>
+    <h1>Hello! HTTP Server is running in Docker.</h1>
+</body>
+</html>
+[root@myocp scenario1_kustomize]#
