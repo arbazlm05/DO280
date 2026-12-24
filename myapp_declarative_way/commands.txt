@@ -1,0 +1,12 @@
+-------------------
+Create Namespace, Deployment, Service & Ingress/route manifest file via declarative way and use to create all together in one shot.
+------------------
+
+# oc create ns arbaz-http-ns --dry-run=client -o yaml > http-namespace.yaml
+# oc create deployment http-deploy-1 --image=docker.io/arbazlm05/my-http-app:v1 --namespace=arbaz-http-ns --dry-run=server -o yaml > my_new_app.yaml
+# oc create svc clusterip http-deploy-1 --tcp=80:80 --namespace=arbaz-http-ns --dry-run=client -o yaml > http-service.yaml
+# oc create route edge --service=http-deploy-1 --hostname=apache-app.apps.ns-test.cloud-lab.j2ctechnologies.intern --namespace=arbaz-http-ns --dry-run=client -o yaml > http-route.yaml
+# oc apply -f .
+# oc get all
+# oc get ep
+# curl -k https://apache-app.apps.ns-test.cloud-lab.j2ctechnologies.intern

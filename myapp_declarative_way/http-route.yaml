@@ -1,0 +1,19 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  creationTimestamp: null
+  labels:
+    app: http-deploy-1
+  name: http-deploy-1
+  namespace: arbaz-http-ns
+spec:
+  host: apache-app.apps.ns-test.cloud-lab.j2ctechnologies.intern
+  port:
+    targetPort: 80-80
+  tls:
+    termination: edge
+  to:
+    kind: ""
+    name: http-deploy-1
+    weight: null
+status: {}

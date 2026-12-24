@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    app: http-deploy-1
+  name: http-deploy-1
+  namespace: arbaz-http-ns
+spec:
+  ports:
+  - name: 80-80
+    port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: http-deploy-1
+  type: ClusterIP
+status:
+  loadBalancer: {}
