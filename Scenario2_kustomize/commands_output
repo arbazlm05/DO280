@@ -1,0 +1,91 @@
+Scenario 2 = 
+----------------
+# Create deployment,service & route in DEV|TEST|PROD using kustomize tool
+# Make sure TEST project should have 1 replica, DEV 2 relica & PROD 3 replica
+# Assign name prefix to Pod for DEV|TEST|PROD cluster/project to recognize which pod belong to which cluster.
+# Assign CPU & Memory request to DEV|TEST|PROD cluster/project as given below
+- PROD must have Requests - CPU=120m Memory=150Mi Limits - CPU=250m Memory=300Mi
+- DEV must have Requests - CPU=100m Memory=150Mi Limits - CPU=200m Memory=250Mi
+- TEST must have Requests - CPU=50m Memory=80Mi Limits - CPU=120m Memory=200Mi
+----------------------------------------------------------------------------
+
+### Commands --->>>
+
+# oc create ns arbaz-dev ; oc create ns arbaz-test ; oc create ns arbaz-prod
+
+On Base Directory -->>
+----------------
+Same commands can be used to create files with no modification.
+deployment.yaml, service.yaml & kustomization.yaml
+Refer/copy all the base files from Scenario1_kustomize
+
+On Overlays Directory -->> On DEV|TEST|PROD modify the yaml file accordingly
+---------------
+Refer/copy route.yaml & kustomization.yaml files from Scenario1_kustomize.
+As per Scenario2 changes must be made in deployment-patch.yaml file to include CPU & Memory requests and limits
+Also, modify the kustomization.yaml file to add namePrefix
+-----------------
+
+### Command Outputs --->>>
+
+[root@myocp scenario1_kustomize]# ll overlays/DEV/
+total 12
+-rw-r--r--. 1 root root 325 Dec 25 01:17 deployment-patch.yaml
+-rw-r--r--. 1 root root 218 Dec 25 01:17 kustomization.yaml
+-rw-r--r--. 1 root root 304 Dec 24 16:21 route.yaml
+[root@myocp scenario1_kustomize]#
+[root@myocp scenario1_kustomize]# cat overlays/DEV/deployment-patch.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arbaz-http-app
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: my-http-app
+          resources:
+            requests:
+              cpu: 100m
+              memory: 150Mi
+            limits:
+              cpu: 200m
+              memory: 250Mi
+[root@myocp scenario1_kustomize]#
+[root@myocp scenario1_kustomize]# cat overlays/DEV/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+ - ../../base
+ - route.yaml
+
+patches:
+- path: deployment-patch.yaml
+  target:
+    kind: Deployment
+    name: arbaz-http-app
+
+namePrefix: dev-
+[root@myocp scenario1_kustomize]#
+---------------
+
+[root@myocp scenario1_kustomize]# oc apply -k overlays/DEV/ -n arbaz-dev
+service/dev-arbaz-http-app created
+deployment.apps/dev-arbaz-http-app created
+route.route.openshift.io/dev-arbaz-http-app created
+[root@myocp scenario1_kustomize]#
+
+[root@myocp DEV]# oc get pod -n arbaz-dev
+NAME                                  READY   STATUS    RESTARTS   AGE
+dev-arbaz-http-app-656f75f8d4-rt2ds   1/1     Running   0          51m
+dev-arbaz-http-app-656f75f8d4-w9wx9   1/1     Running   0          51m
+[root@myocp DEV]#
+[root@myocp DEV]# oc get deployment dev-arbaz-http-app -o yaml | egrep "cpu|memory"
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"creationTimestamp":null,"labels":{"app":"arbaz-http-app"},"name":"dev-arbaz-http-app","namespace":"arbaz-dev"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"arbaz-http-app"}},"strategy":{},"template":{"metadata":{"creationTimestamp":null,"labels":{"app":"arbaz-http-app"}},"spec":{"containers":[{"image":"docker.io/arbazlm05/my-http-app:v1","name":"my-http-app","resources":{"limits":{"cpu":"200m","memory":"250Mi"},"requests":{"cpu":"100m","memory":"150Mi"}}}]}}},"status":{}}
+            cpu: 200m
+            memory: 250Mi
+            cpu: 100m
+            memory: 150Mi
+[root@myocp DEV]#
