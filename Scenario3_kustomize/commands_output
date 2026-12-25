@@ -1,12 +1,9 @@
-Scenario 2 = 
+Scenario 3 = 
 ----------------
 # Create deployment,service & route in DEV|TEST|PROD using kustomize tool
-# Make sure TEST project should have 1 replica, DEV 2 relica & PROD 3 replica
-# Assign name prefix to Pod for DEV|TEST|PROD cluster/project to recognize which pod belong to which cluster.
-# Assign CPU & Memory request to DEV|TEST|PROD cluster/project as given below
-- PROD must have Requests - CPU=120m Memory=150Mi Limits - CPU=250m Memory=300Mi
-- DEV must have Requests - CPU=100m Memory=150Mi Limits - CPU=200m Memory=250Mi
-- TEST must have Requests - CPU=50m Memory=80Mi Limits - CPU=120m Memory=200Mi
+# Make sure DEV resources would deploy under namespace "arbaz-dev"
+# Make sure DEV deployment pods should have 5 replicas under namespace "arbaz-dev"
+# Make sure their is no nameprefix applied.
 ----------------------------------------------------------------------------
 
 ### Commands --->>>
@@ -21,26 +18,26 @@ Refer/copy all the base files from Scenario1_kustomize
 
 On Overlays Directory -->> On DEV|TEST|PROD modify the yaml file accordingly
 ---------------
-Refer/copy route.yaml & kustomization.yaml files from Scenario1_kustomize.
-As per Scenario2 changes must be made in deployment-patch.yaml file to include CPU & Memory requests and limits
-Also, modify the kustomization.yaml file to add namePrefix
+Refer/copy deployment-patch.yaml, route.yaml & kustomization.yaml files from Scenario1_kustomize.
+As per Scenario2 changes must be made in deployment-patch.yaml file to increase the replicas from 2 to 5
+Also, modify the kustomization.yaml file to add namespace and remove namePrefix
 -----------------
 
 ### Command Outputs --->>>
 
-[root@myocp scenario1_kustomize]# ll overlays/DEV/
+[root@myocp Scenario3_kustomize]# ls -l overlays/DEV/
 total 12
--rw-r--r--. 1 root root 325 Dec 25 01:17 deployment-patch.yaml
--rw-r--r--. 1 root root 218 Dec 25 01:17 kustomization.yaml
--rw-r--r--. 1 root root 304 Dec 24 16:21 route.yaml
-[root@myocp scenario1_kustomize]#
-[root@myocp scenario1_kustomize]# cat overlays/DEV/deployment-patch.yaml
+-rw-r--r--. 1 root root 325 Dec 25 19:22 deployment-patch.yaml
+-rw-r--r--. 1 root root 222 Dec 25 19:24 kustomization.yaml
+-rw-r--r--. 1 root root 304 Dec 25 19:15 route.yaml
+[root@myocp Scenario3_kustomize]#
+[root@myocp Scenario3_kustomize]# cat overlays/DEV/deployment-patch.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: arbaz-http-app
 spec:
-  replicas: 2
+  replicas: 5
   template:
     spec:
       containers:
@@ -52,11 +49,11 @@ spec:
             limits:
               cpu: 200m
               memory: 250Mi
-[root@myocp scenario1_kustomize]#
-[root@myocp scenario1_kustomize]# cat overlays/DEV/kustomization.yaml
+[root@myocp Scenario3_kustomize]# cat overlays/DEV/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+namespace: arbaz-dev
 resources:
  - ../../base
  - route.yaml
@@ -67,25 +64,43 @@ patches:
     kind: Deployment
     name: arbaz-http-app
 
-namePrefix: dev-
-[root@myocp scenario1_kustomize]#
+[root@myocp Scenario3_kustomize]#
 ---------------
 
-[root@myocp scenario1_kustomize]# oc apply -k overlays/DEV/ -n arbaz-dev
-service/dev-arbaz-http-app created
-deployment.apps/dev-arbaz-http-app created
-route.route.openshift.io/dev-arbaz-http-app created
-[root@myocp scenario1_kustomize]#
-
-[root@myocp DEV]# oc get pod -n arbaz-dev
+[root@myocp Scenario3_kustomize]#
+[root@myocp Scenario3_kustomize]# oc project
+Using project "arbaz-test" on server "https://api.ns-test.cloud-lab.j2ctechnologies.intern:6443".
+[root@myocp Scenario3_kustomize]#
+[root@myocp Scenario3_kustomize]# oc get all -n arbaz-dev
+Warning: apps.openshift.io/v1 DeploymentConfig is deprecated in v4.14+, unavailable in v4.10000+
+Warning: kubevirt.io/v1 VirtualMachineInstancePresets is now deprecated and will be removed in v2.
+No resources found in arbaz-dev namespace.
+[root@myocp Scenario3_kustomize]#
+[root@myocp Scenario3_kustomize]# oc apply -k overlays/DEV/
+service/arbaz-http-app created
+deployment.apps/arbaz-http-app created
+route.route.openshift.io/arbaz-http-app created
+[root@myocp Scenario3_kustomize]#
+[root@myocp Scenario3_kustomize]# oc get all -n arbaz-dev
+Warning: apps.openshift.io/v1 DeploymentConfig is deprecated in v4.14+, unavailable in v4.10000+
+Warning: kubevirt.io/v1 VirtualMachineInstancePresets is now deprecated and will be removed in v2.
 NAME                                  READY   STATUS    RESTARTS   AGE
-dev-arbaz-http-app-656f75f8d4-rt2ds   1/1     Running   0          51m
-dev-arbaz-http-app-656f75f8d4-w9wx9   1/1     Running   0          51m
-[root@myocp DEV]#
-[root@myocp DEV]# oc get deployment dev-arbaz-http-app -o yaml | egrep "cpu|memory"
-      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"creationTimestamp":null,"labels":{"app":"arbaz-http-app"},"name":"dev-arbaz-http-app","namespace":"arbaz-dev"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"arbaz-http-app"}},"strategy":{},"template":{"metadata":{"creationTimestamp":null,"labels":{"app":"arbaz-http-app"}},"spec":{"containers":[{"image":"docker.io/arbazlm05/my-http-app:v1","name":"my-http-app","resources":{"limits":{"cpu":"200m","memory":"250Mi"},"requests":{"cpu":"100m","memory":"150Mi"}}}]}}},"status":{}}
-            cpu: 200m
-            memory: 250Mi
-            cpu: 100m
-            memory: 150Mi
-[root@myocp DEV]#
+pod/arbaz-http-app-656f75f8d4-crdb2   1/1     Running   0          21s
+pod/arbaz-http-app-656f75f8d4-dnnbc   1/1     Running   0          21s
+pod/arbaz-http-app-656f75f8d4-gd2wr   1/1     Running   0          21s
+pod/arbaz-http-app-656f75f8d4-jzfhh   1/1     Running   0          21s
+pod/arbaz-http-app-656f75f8d4-kv6kx   1/1     Running   0          21s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/arbaz-http-app   ClusterIP   172.30.198.47   <none>        80/TCP    22s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/arbaz-http-app   5/5     5            5           22s
+
+NAME                                        DESIRED   CURRENT   READY   AGE
+replicaset.apps/arbaz-http-app-656f75f8d4   5         5         5       22s
+
+NAME                                      HOST/PORT                                                  PATH   SERVICES         PORT   TERMINATION   WILDCARD
+route.route.openshift.io/arbaz-http-app   myapp1-dev.apps.ns-test.cloud-lab.j2ctechnologies.intern          arbaz-http-app   80     edge          None
+[root@myocp Scenario3_kustomize]#
+
