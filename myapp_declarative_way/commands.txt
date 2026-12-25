@@ -10,3 +10,37 @@ Create Namespace, Deployment, Service & Ingress/route manifest file via declarat
 # oc get all
 # oc get ep
 # curl -k https://apache-app.apps.ns-test.cloud-lab.j2ctechnologies.intern
+---------------
+
+[root@myocp ~]# oc get all -n arbaz-http-ns
+Warning: apps.openshift.io/v1 DeploymentConfig is deprecated in v4.14+, unavailable in v4.10000+
+Warning: kubevirt.io/v1 VirtualMachineInstancePresets is now deprecated and will be removed in v2.
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/http-deploy-1-749d987bd8-kwptf   1/1     Running   0          2d7h
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
+service/http-deploy-1   ClusterIP   172.30.157.160   <none>        80/TCP    2d7h
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/http-deploy-1   1/1     1            1           2d7h
+
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/http-deploy-1-749d987bd8   1         1         1       2d7h
+
+NAME                                     HOST/PORT                                                  PATH   SERVICES        PORT    TERMINATION   WILDCARD
+route.route.openshift.io/http-deploy-1   apache-app.apps.ns-test.cloud-lab.j2ctechnologies.intern          http-deploy-1   80-80   edge          None
+[root@myocp ~]#
+[root@myocp ~]# oc get ep -n arbaz-http-ns
+NAME            ENDPOINTS         AGE
+http-deploy-1   10.129.1.151:80   2d7h
+[root@myocp ~]#
+[root@myocp ~]# curl -k https://apache-app.apps.ns-test.cloud-lab.j2ctechnologies.intern
+<html>
+<head>
+    <title>My Docker HTTP Server</title>
+</head>
+<body>
+    <h1>Hello! HTTP Server is running in Docker.</h1>
+</body>
+</html>
+[root@myocp ~]#
