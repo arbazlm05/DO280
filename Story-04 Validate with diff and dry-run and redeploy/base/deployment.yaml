@@ -3,19 +3,19 @@ kind: Deployment
 metadata:
   creationTimestamp: null
   labels:
-    app: arbaz-http-app
-  name: arbaz-http-app
+    app: arbaz-new-app
+  name: arbaz-new-app
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
-      app: arbaz-http-app
+      app: arbaz-new-app
   strategy: {}
   template:
     metadata:
       creationTimestamp: null
       labels:
-        app: arbaz-http-app
+        app: arbaz-new-app
     spec:
       containers:
       - image: docker.io/arbazlm05/my-http-app:v1
