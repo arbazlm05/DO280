@@ -3,11 +3,11 @@ kind: Deployment
 metadata:
   name: arbaz-new-app
 spec:
-  replicas: 2
+  replicas: 3
   template:
     spec:
       containers:
-        - name: my-http-app
+        - name: nginx-rhel8
           resources:
             requests:
               cpu: 50m

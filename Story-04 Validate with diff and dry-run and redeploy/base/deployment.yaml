@@ -6,7 +6,7 @@ metadata:
     app: arbaz-new-app
   name: arbaz-new-app
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: arbaz-new-app
@@ -16,9 +16,10 @@ spec:
       creationTimestamp: null
       labels:
         app: arbaz-new-app
+        access: external
     spec:
       containers:
-      - image: docker.io/arbazlm05/my-http-app:v1
-        name: my-http-app
+      - image: docker.io/arbazlm05/nginx-rhel8:v1.0
+        name: nginx-rhel8
         resources: {}
 status: {}
