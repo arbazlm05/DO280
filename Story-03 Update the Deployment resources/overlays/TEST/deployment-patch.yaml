@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arbaz-test-app
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: my-http-app
+          resources:
+            requests:
+              cpu: 10m
+              memory: 50Mi
+            limits:
+              cpu: 100m
+              memory: 150Mi
