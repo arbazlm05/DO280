@@ -1,0 +1,140 @@
+Story 3 :
+-------------
+1- Create a new branch name as per your Jira store
+2- Update the deployment replicas to 3
+3- Add the resources request cpu=10m memory=50Mi
+4- Test the code on test cluster and Merge to main/master branch
+5- Using master branch rollout the application on PROD and QA clusters
+--------------------
+
+### Commands Executed -->
+
+COPIED EXISTING YAML FILES FOR BASE & OVERLAYS DIRECTORY
+
+# oc create ns arbaz-app-test ; oc create ns arbaz-app-qa ; oc create ns arbaz-app-prod
+# oc apply -k overlays/TEST/ -n arbaz-app-test
+# oc get all -n arbaz-app-test
+# curl -k https://dodo-test.apps.ns-test.cloud-lab.j2ctechnologies.intern
+# oc rollout status deployment arbaz-test-app -n arbaz-app-test
+# git branch
+# git status
+# git add .
+# git commit -m "Story-03 Update the Deployment resources"
+# git push
+# oc apply -n arbaz-app-qa -k https://github.com/arbazlm05/DO280//Story-03_Update_the_Deployment_resource/overlays/TEST
+# oc apply -n arbaz-app-prod -k https://github.com/arbazlm05/DO280//Story-03_Update_the_Deployment_resource/overlays/TEST
+# oc rollout status deployment arbaz-test-app -n arbaz-app-qa
+# oc rollout status deployment arbaz-test-app -n arbaz-app-prod
+# oc get rs,pod -n arbaz-app-qa
+# oc get rs,pod -n arbaz-app-prod
+# oc get deploy arbaz-test-app -n arbaz-app-qa -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+# oc get deploy arbaz-test-app -n arbaz-app-prod -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+
+### Commands Output -->
+---------------
+
+[root@myocp Story-03 Update the Deployment resources]#
+[root@myocp Story-03 Update the Deployment resources]# oc get all -n arbaz-app-test
+Warning: apps.openshift.io/v1 DeploymentConfig is deprecated in v4.14+, unavailable in v4.10000+
+Warning: kubevirt.io/v1 VirtualMachineInstancePresets is now deprecated and will be removed in v2.
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/arbaz-test-app-d9f76dc64-6s46t   1/1     Running   0          12s
+pod/arbaz-test-app-d9f76dc64-lqshl   1/1     Running   0          12s
+pod/arbaz-test-app-d9f76dc64-x4w7d   1/1     Running   0          12s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/arbaz-test-app   ClusterIP   172.30.41.237   <none>        80/TCP    13s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/arbaz-test-app   3/3     3            3           13s
+
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/arbaz-test-app-d9f76dc64   3         3         3       13s
+[root@myocp Story-03 Update the Deployment resources]#
+[root@myocp Story-03 Update the Deployment resources]# oc rollout status deployment arbaz-test-app
+deployment "arbaz-test-app" successfully rolled out
+[root@myocp Story-03 Update the Deployment resources]#
+[root@myocp DO280]# git branch
+* main
+[root@myocp DO280]# git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        Story-03 Update the Deployment resources/
+
+nothing added to commit but untracked files present (use "git add" to track)
+[root@myocp DO280]#
+[root@myocp DO280]# git add .
+[root@myocp DO280]#
+[root@myocp DO280]# git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        new file:   Story-03 Update the Deployment resources/base/deployment.yaml
+        new file:   Story-03 Update the Deployment resources/base/kustomization.yaml
+        new file:   Story-03 Update the Deployment resources/base/service.yaml
+        new file:   Story-03 Update the Deployment resources/overlays/TEST/deployment-patch.yaml
+        new file:   Story-03 Update the Deployment resources/overlays/TEST/kustomization.yaml
+
+[root@myocp DO280]#
+[root@myocp DO280]# git commit -m "Story-03 Update the Deployment resources"
+[main f457fa4] Story-03 Update the Deployment resources
+ 6 files changed, 94 insertions(+)
+ create mode 100644 Story-03 Update the Deployment resources/base/deployment.yaml
+ create mode 100644 Story-03 Update the Deployment resources/base/kustomization.yaml
+ create mode 100644 Story-03 Update the Deployment resources/base/service.yaml
+ create mode 100644 Story-03 Update the Deployment resources/overlays/TEST/deployment-patch.yaml
+ create mode 100644 Story-03 Update the Deployment resources/overlays/TEST/kustomization.yaml
+[root@myocp DO280]#
+[root@myocp DO280]# git push
+Enumerating objects: 13, done.
+Counting objects: 100% (13/13), done.
+Compressing objects: 100% (11/11), done.
+Writing objects: 100% (12/12), 1.67 KiB | 155.00 KiB/s, done.
+Total 12 (delta 1), reused 1 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1/1), completed with 1 local object.
+To github.com:arbazlm05/DO280.git
+   c83692a..f457fa4  main -> main
+[root@myocp DO280]#
+[root@myocp DO280]# oc apply -n arbaz-app-qa -k https://github.com/arbazlm05/DO280//Story-03_Update_the_Deployment_resource/overlays/TEST
+service/arbaz-test-app created
+deployment.apps/arbaz-test-app created
+[root@myocp DO280]#
+[root@myocp DO280]# oc apply -n arbaz-app-prod -k https://github.com/arbazlm05/DO280//Story-03_Update_the_Deployment_resource/overlays/TEST
+service/arbaz-test-app created
+deployment.apps/arbaz-test-app created
+[root@myocp DO280]#
+[root@myocp DO280]# oc rollout status deployment arbaz-test-app -n arbaz-app-qa
+deployment "arbaz-test-app" successfully rolled out
+[root@myocp DO280]#
+[root@myocp DO280]# oc rollout status deployment arbaz-test-app -n arbaz-app-prod
+deployment "arbaz-test-app" successfully rolled out
+[root@myocp DO280]#
+[root@myocp DO280]# oc get rs,pod -n arbaz-app-qa
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/arbaz-test-app-d9f76dc64   3         3         3       66s
+
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/arbaz-test-app-d9f76dc64-fsngw   1/1     Running   0          66s
+pod/arbaz-test-app-d9f76dc64-tf4xm   1/1     Running   0          66s
+pod/arbaz-test-app-d9f76dc64-tn9j7   1/1     Running   0          66s
+[root@myocp DO280]#
+[root@myocp DO280]# oc get rs,pod -n arbaz-app-prod
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/arbaz-test-app-d9f76dc64   3         3         3       65s
+
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/arbaz-test-app-d9f76dc64-6rnjp   1/1     Running   0          66s
+pod/arbaz-test-app-d9f76dc64-rjlnx   1/1     Running   0          66s
+pod/arbaz-test-app-d9f76dc64-xdjz9   1/1     Running   0          66s
+[root@myocp DO280]#
+[root@myocp DO280]# oc get deploy arbaz-test-app -n arbaz-app-qa -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+{"limits":{"cpu":"100m","memory":"150Mi"},"requests":{"cpu":"10m","memory":"50Mi"}}
+[root@myocp DO280]#
+[root@myocp DO280]# oc get deploy arbaz-test-app -n arbaz-app-prod -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+{"limits":{"cpu":"100m","memory":"150Mi"},"requests":{"cpu":"10m","memory":"50Mi"}}
+[root@myocp DO280]#
