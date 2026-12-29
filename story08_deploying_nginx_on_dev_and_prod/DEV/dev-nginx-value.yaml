@@ -1,0 +1,22 @@
+##### DEV ReplicaSet for Pod count is 2 #####
+
+replicaCount: 2
+
+##### Resource request & limits for CPU and Memory #####
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 70Mi
+
+##### Configuring Ingress #####
+
+ingress:
+  enabled: true
+  hostname: nginx-app-dev.apps.ns-test.cloud-lab.j2ctechnologies.intern
+
+##### Configuring Service #####
+
+service:
+  type: ClusterIP
+

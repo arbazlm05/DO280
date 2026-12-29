@@ -1,0 +1,106 @@
+# Story-08: Install nginx application on DEV and PROD cluster using Helm 
+
+->For DEV cluster the application replicas are 2. Set the request cpu=10m, memory=70Mi, version is latest
+-> For PROD cluster the application replicas are 3. Set the request cpu=20m, memory=80Mi and the limit cpu=30m, memory=120Mi, version should not latest
+-> Make sure the values file should not be overwritten.
+------------------
+
+# Commands -->
+
+oc new-project arbaz-nginx-dev
+oc new-project arbaz-nginx-prod
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo list
+helm search repo nginx
+vi DEV/dev-nginx-value.yaml
+vi PROD/prod-nginx-value.yaml
+helm install my-dev-nginx bitnami/nginx --values=DEV/dev-nginx-value.yaml -n arbaz-nginx-dev
+helm install my-prod-nginx bitnami/nginx --version=25.2.0 --values=PROD/prod-nginx-value.yaml -n arbaz-nginx-prod
+helm list -n arbaz-nginx-dev
+helm list -n arbaz-nginx-prod
+oc get pod -n arbaz-nginx-dev
+oc get pod -n arbaz-nginx-prod
+oc get deploy,rs,ingress -n arbaz-nginx-dev
+oc get deploy,rs,ingress -n arbaz-nginx-prod
+oc get deployment my-dev-nginx -n arbaz-nginx-dev -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+oc get deployment my-prod-nginx -n arbaz-nginx-prod -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+------------------
+
+# Output -->
+
+[root@myocp story08_deploying_nginx_on_dev_and_prod]# helm install my-dev-nginx bitnami/nginx --values=DEV/dev-nginx-value.yaml -n arbaz-nginx-dev
+NAME: my-dev-nginx
+LAST DEPLOYED: Wed Dec 30 00:46:56 2026
+NAMESPACE: arbaz-nginx-dev
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+CHART NAME: nginx
+CHART VERSION: 25.2.22
+APP VERSION: 1.31.11
+[root@myocp story08_deploying_nginx_on_dev_and_prod]#
+[root@myocp story08_deploying_nginx_on_dev_and_prod]# helm install my-prod-nginx bitnami/nginx --version=25.2.0 --values=PROD/prod-nginx-value.yaml -n arbaz-nginx-prod
+NAME: my-prod-nginx
+LAST DEPLOYED: Wed Dec 30 00:44:15 2026
+NAMESPACE: arbaz-nginx-prod
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+CHART NAME: nginx
+CHART VERSION: 25.2.0
+APP VERSION: 1.31.6
+[root@myocp story08_deploying_nginx_on_dev_and_prod]#cd ..
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# helm list -n arbaz-nginx-prod
+NAME            NAMESPACE               REVISION        UPDATED                                 STATUS          CHART           APP VERSION
+my-prod-nginx   arbaz-nginx-prod        1               2026-12-30 00:44:15.979707627 +0530 IST deployed        nginx-25.2.0    1.31.6
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# helm list -n arbaz-nginx-dev
+NAME            NAMESPACE       REVISION        UPDATED                                 STATUS          CHART           APP VERSION
+my-dev-nginx    arbaz-nginx-dev 1               2026-12-30 00:46:56.440655411 +0530 IST deployed        nginx-25.2.22   1.31.11
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# oc get pod -n arbaz-nginx-prod
+NAME                            READY   STATUS    RESTARTS   AGE
+my-prod-nginx-bfd55ccf8-s95zn   1/1     Running   0          8m50s
+my-prod-nginx-bfd55ccf8-ttmqr   1/1     Running   0          8m50s
+my-prod-nginx-bfd55ccf8-w8rmw   1/1     Running   0          8m50s
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# oc get deploy,rs,ingress -n arbaz-nginx-prod
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/my-prod-nginx   3/3     3            3           11m
+
+NAME                                      DESIRED   CURRENT   READY   AGE
+replicaset.apps/my-prod-nginx-bfd55ccf8   3         3         3       11m
+
+NAME                                      CLASS    HOSTS                                                          ADDRESS                                                        PORTS   AGE
+ingress.networking.k8s.io/my-prod-nginx   <none>   nginx-app-prod.apps.ns-test.cloud-lab.j2ctechnologies.intern   router-default.apps.ns-test.cloud-lab.j2ctechnologies.intern   80      11m
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# oc get pod -n arbaz-nginx-dev
+NAME                            READY   STATUS    RESTARTS   AGE
+my-dev-nginx-746dd459d4-2vcnq   1/1     Running   0          6m28s
+my-dev-nginx-746dd459d4-gz6c6   1/1     Running   0          6m28s
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# oc get deploy,rs,ingress -n arbaz-nginx-dev
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/my-dev-nginx   2/2     2            2           7m41s
+
+NAME                                      DESIRED   CURRENT   READY   AGE
+replicaset.apps/my-dev-nginx-746dd459d4   2         2         2       7m42s
+
+NAME                                     CLASS    HOSTS                                                         ADDRESS                                                        PORTS   AGE
+ingress.networking.k8s.io/my-dev-nginx   <none>   nginx-app-dev.apps.ns-test.cloud-lab.j2ctechnologies.intern   router-default.apps.ns-test.cloud-lab.j2ctechnologies.intern   80      7m42s
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# oc get deployment my-dev-nginx -n arbaz-nginx-dev -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+{"requests":{"cpu":"10m","memory":"70Mi"}}
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]#
+[root@myocp DO280_TASK]# oc get deployment my-prod-nginx -n arbaz-nginx-prod -o jsonpath='{.spec.template.spec.containers[0].resources}{"\n"}'
+{"limits":{"cpu":"30m","memory":"120Mi"},"requests":{"cpu":"20m","memory":"80Mi"}}
+[root@myocp DO280_TASK]#

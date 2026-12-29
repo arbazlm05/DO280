@@ -1,0 +1,25 @@
+##### PROD ReplicaSet for Pod count is 3 #####
+
+replicaCount: 3
+
+##### Resource request & limits for CPU and Memory #####
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 80Mi
+  limits:
+    cpu: 30m
+    memory: 120Mi
+
+##### Configuring Ingress #####
+
+ingress:
+  enabled: true
+  hostname: nginx-app-prod.apps.ns-test.cloud-lab.j2ctechnologies.intern
+
+##### Configuring Service #####
+
+service:
+  type: ClusterIP
+
