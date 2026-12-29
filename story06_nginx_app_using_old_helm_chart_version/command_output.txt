@@ -1,0 +1,63 @@
+# Story-06: 
+
+Create a nginx application through Helm and it should not Installed and configured with latest version
+------------------
+
+# Commands -->
+
+oc new-project helm-nginx-arbaz
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo list
+helm search repo nginx
+helm search repo nginx --versions
+helm search repo nginx --version=25.2.0
+helm install nginx-old-app bitnami/nginx --version=25.2.0
+helm list
+oc get all -n helm-nginx-arbaz
+------------------
+
+# Outputs -->
+
+[root@myocp nginx_app_using_old_helm_chart_version]# oc project
+Using project "helm-nginx-arbaz" on server "https://api.ns-test.cloud-lab.j2ctechnologies.intern:6443".
+[root@myocp nginx_app_using_old_helm_chart_version]#
+[root@myocp nginx_app_using_old_helm_chart_version]# helm repo list
+NAME    URL
+bitnami https://charts.bitnami.com/bitnami
+[root@myocp nginx_app_using_old_helm_chart_version]#
+[root@myocp nginx_app_using_old_helm_chart_version]#
+[root@myocp nginx_app_using_old_helm_chart_version]# helm search repo nginx --version=25.2.0
+NAME            CHART VERSION   APP VERSION     DESCRIPTION
+bitnami/nginx   25.2.0          1.31.6          NGINX Open Source is a web server that can be a...
+[root@myocp nginx_app_using_old_helm_chart_version]#
+[root@myocp nginx_app_using_old_helm_chart_version]# helm install nginx-old-app bitnami/nginx --version=25.2.0
+NAME: nginx-old-app
+LAST DEPLOYED: Tue Dec 29 20:23:30 2026
+NAMESPACE: helm-nginx-arbaz
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+CHART NAME: nginx
+CHART VERSION: 25.2.0
+APP VERSION: 1.31.6
+[root@myocp nginx_app_using_old_helm_chart_version]# helm list
+NAME            NAMESPACE               REVISION        UPDATED                                 STATUS          CHART           APP VERSION
+nginx-old-app   helm-nginx-arbaz        1               2026-12-29 20:23:30.445478329 +0530 IST deployed        nginx-25.2.0    1.31.6
+[root@myocp nginx_app_using_old_helm_chart_version]#
+[root@myocp nginx_app_using_old_helm_chart_version]# oc get all
+Warning: apps.openshift.io/v1 DeploymentConfig is deprecated in v4.14+, unavailable in v4.10000+
+Warning: kubevirt.io/v1 VirtualMachineInstancePresets is now deprecated and will be removed in v2.
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/nginx-old-app-6fcb77fc45-2qzkj   1/1     Running   0          86s
+
+NAME                    TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)                      AGE
+service/nginx-old-app   LoadBalancer   172.30.72.39   172.16.200.66   80:32340/TCP,443:31507/TCP   87s
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-old-app   1/1     1            1           87s
+
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-old-app-6fcb77fc45   1         1         1       87s
+[root@myocp nginx_app_using_old_helm_chart_version]#
