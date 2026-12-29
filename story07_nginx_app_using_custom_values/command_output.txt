@@ -1,0 +1,124 @@
+# Story-07: Create a nginx application through helm with latest version
+
+-> The application should have 2 replicas
+-> The application have resources requests.cpu=20m requests.memory=80Mi and limits.cpu=100m limits.memory=200Mi
+-> The application should accessible through Ingress
+------------------
+
+# Commands -->
+
+oc new-project arbaz-nginx-appv1
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo list
+helm search repo nginx
+oc whoami --show-console
+vi custom-nginx-value.yaml
+helm install nginx-app-v1 bitnami/nginx --values custom-nginx-value.yaml --dry-run
+helm install nginx-app-v1 bitnami/nginx --values custom-nginx-value.yaml
+helm list
+oc get all
+curl http://nginx-custom-app1.apps.ns-test.cloud-lab.j2ctechnologies.intern
+------------------
+
+# Outputs -->
+
+[root@myocp story07_nginx_app_using_custom_values]# oc project
+Using project "arbaz-nginx-appv1" on server "https://api.ns-test.cloud-lab.j2ctechnologies.intern:6443".
+[root@myocp story07_nginx_app_using_custom_values]#
+[root@myocp story07_nginx_app_using_custom_values]#
+[root@myocp story07_nginx_app_using_custom_values]# helm search repo nginx
+NAME                                    CHART VERSION   APP VERSION     DESCRIPTION
+bitnami/nginx                           25.2.22         1.31.11         NGINX Open Source is a web server that can be a...
+bitnami/nginx-ingress-controller        12.0.7          1.13.1          NGINX Ingress Controller is an Ingress controll...
+bitnami/nginx-intel                     2.1.15          0.4.9           DEPRECATED NGINX Open Source for Intel is a lig...
+[root@myocp story07_nginx_app_using_custom_values]#
+[root@myocp story07_nginx_app_using_custom_values]# cat custom-nginx-value.yaml
+##### ReplicaSet for Pod count is 2 #####
+
+replicaCount: 2
+
+##### Resource request & limits for CPU and Memory #####
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 80Mi
+  limits:
+    cpu: 100m
+    memory: 200Mi
+
+##### Configuring Ingress #####
+
+ingress:
+  enabled: true
+  hostname: nginx-custom-app1.apps.ns-test.cloud-lab.j2ctechnologies.intern
+
+##### Configuring Service #####
+
+service:
+  type: ClusterIP
+
+[root@myocp story07_nginx_app_using_custom_values]#
+[root@myocp story07_nginx_app_using_custom_values]# helm install nginx-app-v1 bitnami/nginx --values custom-nginx-value.yaml
+NAME: nginx-app-v1
+LAST DEPLOYED: Tue Dec 29 22:27:54 2026
+NAMESPACE: arbaz-nginx-appv1
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+CHART NAME: nginx
+CHART VERSION: 25.2.22
+APP VERSION: 1.31.11
+[root@myocp story07_nginx_app_using_custom_values]#
+[root@myocp story07_nginx_app_using_custom_values]# helm list
+NAME            NAMESPACE               REVISION        UPDATED                                 STATUS          CHART           APP VERSION
+nginx-app-v1    arbaz-nginx-appv1       1               2026-12-29 22:44:54.998193478 +0530 IST deployed        nginx-25.2.22   1.31.11
+[root@myocp story07_nginx_app_using_custom_values]# oc get all
+Warning: apps.openshift.io/v1 DeploymentConfig is deprecated in v4.14+, unavailable in v4.10000+
+Warning: kubevirt.io/v1 VirtualMachineInstancePresets is now deprecated and will be removed in v2.
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/nginx-app-v1-86d45698cf-5w2b8   1/1     Running   0          21s
+pod/nginx-app-v1-86d45698cf-qvmqz   1/1     Running   0          21s
+
+NAME                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/nginx-app-v1   ClusterIP   172.30.17.204   <none>        80/TCP,443/TCP   21s
+
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-app-v1   2/2     2            2           22s
+
+NAME                                      DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-app-v1-86d45698cf   2         2         2       22s
+
+NAME                                          HOST/PORT                                                         PATH   SERVICES       PORT   TERMINATION   WILDCARD
+route.route.openshift.io/nginx-app-v1-mpvtl   nginx-custom-app1.apps.ns-test.cloud-lab.j2ctechnologies.intern   /      nginx-app-v1   http                 None
+[root@myocp story07_nginx_app_using_custom_values]# curl http://nginx-custom-app1.apps.ns-test.cloud-lab.j2ctechnologies.intern
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy,
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+[root@myocp story07_nginx_app_using_custom_values]#
