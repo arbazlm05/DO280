@@ -1,0 +1,18 @@
+##### Configuring ReplicaSet to 3
+
+replicaCount: 3
+
+##### Enabling and Configuring Ingress
+
+ingress:
+  enabled: true
+  hostname: nginx-helm-app1.apps.ns-test.cloud-lab.j2ctechnologies.intern
+
+service:
+  type: ClusterIP
+
+autoscaling:
+  enabled: true
+  minReplicas: "3"
+  maxReplicas: "6"
+  targetCPU: "75"

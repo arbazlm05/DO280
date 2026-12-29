@@ -1,0 +1,74 @@
+### Deploying Nginx application under namespace "arbaz-helm-app" using custom values with replicaset, ingress, route & horizontalpodautoscaller ( hpa ) or autoscalling
+
+Command -->
+
+oc project arbaz-helm-app
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo list
+helm search repo bitnami/nginx --versions
+helm show values bitnami/nginx --version=25.2.15 > default-helm-value.yaml
+vi custom-nginx-value.yaml
+helm install nginx-helm-app bitnami/nginx --version=25.2.15 --values custom-nginx-value.yaml
+helm list
+oc get all
+oc get hpa
+Access the ingress host from your browser.
+----------------------
+
+Output -->
+
+[root@myocp ~]# helm repo list
+NAME    URL
+bitnami https://charts.bitnami.com/bitnami
+[root@myocp ~]#
+[root@myocp ~]# helm search repo nginx --version=25.2.15
+NAME            CHART VERSION   APP VERSION     DESCRIPTION
+bitnami/nginx   25.2.15         1.31.9          NGINX Open Source is a web server that can be a...
+[root@myocp ~]#
+[root@myocp ~]# cd DO_280_GITHUB/DO280/helm_nginx_app/
+[root@myocp helm_nginx_app]#
+[root@myocp helm_nginx_app]# cat custom-nginx-value.yaml
+##### Configuring ReplicaSet to 3
+
+replicaCount: 3
+
+##### Enabling and Configuring Ingress
+
+ingress:
+  enabled: true
+  hostname: nginx-helm-app1.apps.ns-test.cloud-lab.j2ctechnologies.intern
+
+service:
+  type: ClusterIP
+
+autoscaling:
+  enabled: true
+  minReplicas: "3"
+  maxReplicas: "6"
+  targetCPU: "75"
+[root@myocp helm_nginx_app]#
+[root@myocp helm_nginx_app]# oc get pod
+NAME                             READY   STATUS    RESTARTS   AGE
+nginx-helm-app-59567c8bf-m47x8   1/1     Running   0          16h
+nginx-helm-app-59567c8bf-szc6v   1/1     Running   0          16h
+nginx-helm-app-59567c8bf-t4r96   1/1     Running   0          17h
+[root@myocp helm_nginx_app]#
+[root@myocp helm_nginx_app]# oc get deploy
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-helm-app   3/3     3            3           17h
+[root@myocp helm_nginx_app]#
+[root@myocp helm_nginx_app]# oc get rs
+NAME                       DESIRED   CURRENT   READY   AGE
+nginx-helm-app-59567c8bf   3         3         3       17h
+[root@myocp helm_nginx_app]#
+[root@myocp helm_nginx_app]# oc get ingress
+NAME             CLASS    HOSTS                                                           ADDRESS                                                        PORTS   AGE
+nginx-helm-app   <none>   nginx-helm-app1.apps.ns-test.cloud-lab.j2ctechnologies.intern   router-default.apps.ns-test.cloud-lab.j2ctechnologies.intern   80      17h
+[root@myocp helm_nginx_app]# oc get svc
+NAME             TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+nginx-helm-app   ClusterIP   172.30.116.253   <none>        80/TCP,443/TCP   17h
+[root@myocp helm_nginx_app]#
+[root@myocp helm_nginx_app]# oc get hpa
+NAME             REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+nginx-helm-app   Deployment/nginx-helm-app   cpu: 1%/75%   3         6         3          17h
+[root@myocp helm_nginx_app]#
